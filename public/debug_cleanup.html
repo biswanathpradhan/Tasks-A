@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Cleanup Endpoint</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Debug Cleanup Endpoint</h1>
+    <p>This page will test the cleanup endpoint and show exactly what response we get.</p>
+    
+    <button onclick="testCleanup()">Test Cleanup Endpoint</button>
+    <button onclick="testWithCacheBust()">Test with Cache Bust</button>
+    <button onclick="testDirect()">Test Direct URL</button>
+    
+    <div id="results"></div>
+
+    <script>
+        function addResult(message, isError = false) {
+            const div = document.createElement('div');
+            div.className = 'result ' + (isError ? 'error' : 'success');
+            div.innerHTML = message;
+            document.getElementById('results').appendChild(div);
+        }
+
+        async function testCleanup() {
+            addResult('Testing cleanup endpoint...');
+            
+            try {
+                const response = await fetch('/discount-test/cleanup');
+                addResult(`Status: ${response.status}`);
+                addResult(`Content-Type: ${response.headers.get('content-type')}`);
+                
+                const text = await response.text();
+                addResult(`Response Length: ${text.length}`);
+                addResult(`First 100 chars: ${text.substring(0, 100)}`);
+                
+                if (text.startsWith('{')) {
+                    const data = JSON.parse(text);
+                    addResult(`✅ SUCCESS: ${JSON.stringify(data)}`);
+                } else {
+                    addResult(`❌ ERROR: Got HTML instead of JSON. Response: ${text.substring(0, 200)}...`, true);
+                }
+                
+            } catch (error) {
+                addResult(`❌ EXCEPTION: ${error.message}`, true);
+            }
+        }
+
+        async function testWithCacheBust() {
+            addResult('Testing with cache bust...');
+            
+            try {
+                const response = await fetch('/discount-test/cleanup?t=' + Date.now(), {
+                    cache: 'no-cache'
+                });
+                addResult(`Status: ${response.status}`);
+                
+                const text = await response.text();
+                addResult(`Response: ${text}`);
+                
+            } catch (error) {
+                addResult(`❌ EXCEPTION: ${error.message}`, true);
+            }
+        }
+
+        async function testDirect() {
+            addResult('Testing direct URL...');
+            
+            try {
+                const response = await fetch('http://localhost:8000/discount-test/cleanup');
+                addResult(`Status: ${response.status}`);
+                
+                const text = await response.text();
+                addResult(`Response: ${text}`);
+                
+            } catch (error) {
+                addResult(`❌ EXCEPTION: ${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>

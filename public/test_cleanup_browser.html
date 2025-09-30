@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Cleanup Endpoint</title>
+</head>
+<body>
+    <h1>Test Cleanup Endpoint</h1>
+    <button onclick="testCleanup()">Test Cleanup</button>
+    <div id="result"></div>
+
+    <script>
+        async function testCleanup() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing...';
+            
+            try {
+                console.log('Starting cleanup test...');
+                const response = await fetch('/discount-test/cleanup?t=' + Date.now(), { 
+                    method: 'GET',
+                    cache: 'no-cache'
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const responseText = await response.text();
+                console.log('Raw response:', responseText);
+                
+                // Check if response is HTML (error page)
+                if (responseText.trim().startsWith('<!DOCTYPE') || responseText.trim().startsWith('<html')) {
+                    throw new Error('Server returned HTML instead of JSON. This might be a routing or server error.');
+                }
+                
+                const result = JSON.parse(responseText);
+                console.log('Parsed result:', result);
+                
+                resultDiv.innerHTML = '<p style="color: green;">✅ SUCCESS: ' + JSON.stringify(result) + '</p>';
+                
+            } catch (error) {
+                console.error('Cleanup error:', error);
+                resultDiv.innerHTML = '<p style="color: red;">❌ ERROR: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>
