@@ -1,11 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Api\CsvImportController;
 use App\Http\Controllers\Api\ImageUploadController;
+use App\Http\Controllers\ImageManagementController;
 
-Route::get('/', [HomeController::class, 'index']);
+Route::get('/', [HomeController::class, 'import']);
+Route::get('/home', [HomeController::class, 'index']);
 Route::get('/import', [HomeController::class, 'import']);
 Route::get('/debug', function () {
     return view('debug');
@@ -107,3 +110,26 @@ Route::prefix('api')->group(function () {
     Route::get('/discounts/activity', [App\Http\Controllers\DiscountController::class, 'activity']);
     Route::post('/discounts/test-apply', [App\Http\Controllers\DiscountController::class, 'testApply']);
 });
+
+// Image Management Routes
+Route::prefix('image-management')->name('image-management.')->group(function () {
+    Route::get('/', [ImageManagementController::class, 'index'])->name('index');
+    Route::get('/{image}', [ImageManagementController::class, 'show'])->name('show');
+    Route::delete('/{image}', [ImageManagementController::class, 'destroy'])->name('destroy');
+    Route::get('/{image}/download', [ImageManagementController::class, 'download'])->name('download');
+    Route::get('/{image}/info', [ImageManagementController::class, 'getImageInfo'])->name('info');
+    Route::post('/bulk-delete', [ImageManagementController::class, 'destroyMultiple'])->name('bulk-delete');
+    Route::post('/delete-upload', [ImageManagementController::class, 'destroyUpload'])->name('delete-upload');
+    Route::get('/api/statistics', [ImageManagementController::class, 'getStatistics'])->name('statistics');
+});
+
+// Image serving route for private storage
+Route::get('/images/{path}', function ($path) {
+    // The path comes as 'upload_id/filename.jpg'
+    // Since local disk root is storage/app/private, we need 'uploads/images/' + path
+    $fullPath = 'uploads/images/' . $path;
+    if (Storage::exists($fullPath)) {
+        return Storage::response($fullPath);
+    }
+    abort(404);
+})->where('path', '.*')->name('image.serve');

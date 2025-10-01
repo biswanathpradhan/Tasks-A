@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="app-url" content="{{ config('app.url') }}">
     <title>Discount Dashboard v2.0</title>
     <style>
         body {
@@ -253,12 +254,15 @@
                 <h3>⚡ Quick Actions</h3>
                 <button class="btn btn-success" onclick="loadStats()">Refresh Statistics</button>
                 <button class="btn btn-danger" onclick="cleanupData()">Clean Test Data</button>
-                <a href="/discounts" class="btn">Advanced Testing</a>
+                <a href="{{ config('app.url') }}/discounts" class="btn">Advanced Testing</a>
             </div>
         </div>
     </div>
 
     <script>
+        // Get APP_URL from meta tag
+        const APP_URL = document.querySelector('meta[name="app-url"]').getAttribute('content');
+        
         // Force refresh cache
         console.log('Dashboard v2.0 loaded at:', new Date().toISOString());
         
@@ -283,7 +287,7 @@
             };
 
             try {
-                const response = await fetch('/api/discounts', {
+                const response = await fetch(`${APP_URL}/api/discounts`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -313,7 +317,7 @@
             const orderId = document.getElementById('test-order-id').value;
 
             try {
-                const response = await fetch('/api/discounts/test-apply', {
+                const response = await fetch(`${APP_URL}/api/discounts/test-apply`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -346,7 +350,7 @@
 
         async function loadStats() {
             try {
-                const response = await fetch('/discount-test/stats');
+                const response = await fetch(`${APP_URL}/discount-test/stats`);
                 const data = await response.json();
                 
                 if (data.status === 'success') {
@@ -362,7 +366,7 @@
 
         async function loadDiscounts() {
             try {
-                const response = await fetch('/api/discounts');
+                const response = await fetch(`${APP_URL}/api/discounts`);
                 const discounts = await response.json();
                 
                 const container = document.getElementById('discounts-list');
@@ -393,7 +397,7 @@
 
         async function loadActivity() {
             try {
-                const response = await fetch('/api/discounts/activity');
+                const response = await fetch(`${APP_URL}/api/discounts/activity`);
                 const activity = await response.json();
                 
                 const container = document.getElementById('recent-activity');
@@ -423,7 +427,7 @@
             
             try {
                 console.log('Starting cleanup...');
-                const response = await fetch('/discount-test/cleanup?t=' + Date.now(), { 
+                const response = await fetch(`${APP_URL}/discount-test/cleanup?t=` + Date.now(), { 
                     method: 'GET',
                     cache: 'no-cache'
                 });

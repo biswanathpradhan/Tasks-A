@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class Image extends Model
 {
@@ -36,6 +37,9 @@ class Image extends Model
 
     public function getUrlAttribute(): string
     {
-        return asset('storage/' . $this->file_path);
+        // Files are stored in storage/app/private/uploads but DB has uploads/
+        // Remove the 'uploads/images/' prefix from the stored path
+        $path = ltrim($this->file_path, 'uploads/images/');
+        return route('image.serve', ['path' => $path]);
     }
 }

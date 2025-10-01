@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="app-url" content="{{ config('app.url') }}">
     <title>Product Data Import</title>
     <style>
         * {
@@ -298,6 +299,9 @@
         <div class="header">
             <h1>Product Data Import</h1>
             <p>Upload CSV files and images with advanced chunking and resumable uploads</p>
+            <div style="margin-top: 1rem;">
+                <a href="{{ route('image-management.index') }}" style="color: white; text-decoration: none; background: rgba(255,255,255,0.2); padding: 0.5rem 1rem; border-radius: 5px; margin: 0 0.5rem; transition: background 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">🖼️ Manage Images</a>
+            </div>
         </div>
 
         <div class="content">
@@ -365,6 +369,9 @@
     </div>
 
     <script>
+        // Get APP_URL from meta tag
+        const APP_URL = document.querySelector('meta[name="app-url"]').getAttribute('content');
+        
         let currentTab = 'csv';
         let uploadQueue = [];
 
@@ -396,7 +403,7 @@
 
             showProgress('csv');
             
-            fetch('/api/csv/import', {
+            fetch(`${APP_URL}/api/csv/import`, {
                 method: 'POST',
                 body: formData,
                 headers: {
@@ -496,7 +503,7 @@
             
             try {
                 // Initiate upload
-                const initiateResponse = await fetch('/api/images/initiate', {
+                const initiateResponse = await fetch(`${APP_URL}/api/images/initiate`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -527,7 +534,7 @@
                     const chunkChecksum = await calculateChecksum(chunk);
                     const chunkData = await chunkToBase64(chunk);
                     
-                    const chunkResponse = await fetch('/api/images/chunk', {
+                    const chunkResponse = await fetch(`${APP_URL}/api/images/chunk`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',

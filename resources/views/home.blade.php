@@ -99,7 +99,7 @@
                 <li><strong>Features:</strong> Drag & drop, progress tracking, error handling</li>
             </ul>
             <div style="margin-top: 1rem;">
-                <a href="/import" class="btn" style="display: inline-block; text-decoration: none; color: white; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; font-weight: 500;">Try Product Import System</a>
+                <a href="{{ config('app.url') }}/import" class="btn" style="display: inline-block; text-decoration: none; color: white; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; font-weight: 500;">Try Product Import System</a>
             </div>
         </div>
     </div>
